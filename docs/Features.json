@@ -1,0 +1,1748 @@
+{
+  "meta": {
+    "project": "Link2Me",
+    "version": "1.0",
+    "date": "2026-02-28",
+    "status": "draft",
+    "author": "HATHAI — AI Strategic Partner",
+    "references": {
+      "prd": "PRD.md v1.0",
+      "techspec": "TechSpec.md v1.0"
+    },
+    "description": "Synthesized feature registry with implementation tasks. Each feature maps to PRD requirements and TechSpec specifications. Tasks cover: implementation (build), modification (edit/fix), update (enhance), and change (requirement shifts)."
+  },
+
+  "conventions": {
+    "feature_id": "F-{phase}.{category}.{number} — e.g. F-1.AUTH.001",
+    "task_id": "T-{feature_id}.{sequence} — e.g. T-1.AUTH.001.01",
+    "priority": "P0 = critical/blocker, P1 = high, P2 = medium, P3 = low/nice-to-have",
+    "status_values": ["backlog", "in-progress", "review", "done", "blocked", "deferred"],
+    "task_types": ["implement", "modify", "update", "change", "fix", "test", "deploy"],
+    "phase": "1 = MVP (wk 1-6), 2 = Growth (wk 7-12), 3 = Monetize (wk 13-18), 4 = Scale (wk 19-24)"
+  },
+
+  "features": [
+
+    {
+      "id": "F-1.AUTH.001",
+      "name": "User Authentication",
+      "description": "Email + OAuth signup/login with session management via Supabase Auth",
+      "phase": 1,
+      "priority": "P0",
+      "status": "done",
+      "prd_ref": "Section 4.2, Section 7.1",
+      "techspec_ref": "Section 6 — Authentication & Authorization",
+      "acceptance_criteria": [
+        "User can sign up with email + password",
+        "User can sign in with Google OAuth",
+        "User can sign in with GitHub OAuth",
+        "Session persists via HTTP-only cookies",
+        "Token auto-refreshes via middleware",
+        "Unauthenticated users redirected to /login for protected routes",
+        "Authenticated users redirected to /dashboard from /login"
+      ],
+      "tasks": [
+        {
+          "id": "T-1.AUTH.001.01",
+          "type": "implement",
+          "title": "Configure Supabase Auth providers",
+          "description": "Set up Supabase project, enable email + Google + GitHub OAuth providers, configure redirect URLs",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 3,
+          "files": ["supabase/config.toml", ".env.local"]
+        },
+        {
+          "id": "T-1.AUTH.001.02",
+          "type": "implement",
+          "title": "Create Supabase client utilities",
+          "description": "Create browser client, server client (RSC), middleware client, and admin client using @supabase/ssr",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 4,
+          "files": ["src/lib/supabase/client.ts", "src/lib/supabase/server.ts", "src/lib/supabase/middleware.ts", "src/lib/supabase/admin.ts"]
+        },
+        {
+          "id": "T-1.AUTH.001.03",
+          "type": "implement",
+          "title": "Build auth middleware",
+          "description": "Implement Next.js middleware for session refresh, route protection, and auth redirects",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 4,
+          "files": ["src/middleware.ts"]
+        },
+        {
+          "id": "T-1.AUTH.001.04",
+          "type": "implement",
+          "title": "Build signup page",
+          "description": "Create signup form with email/password + OAuth buttons, Zod validation, loading states, error handling",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["src/app/(auth)/signup/page.tsx", "src/schemas/auth.schema.ts", "src/actions/auth.actions.ts"]
+        },
+        {
+          "id": "T-1.AUTH.001.05",
+          "type": "implement",
+          "title": "Build login page",
+          "description": "Create login form with email/password + OAuth buttons, error states, forgot password link",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 4,
+          "files": ["src/app/(auth)/login/page.tsx"]
+        },
+        {
+          "id": "T-1.AUTH.001.06",
+          "type": "implement",
+          "title": "Create auth layout",
+          "description": "Minimal centered layout for auth pages with Link2Me branding",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 2,
+          "files": ["src/app/(auth)/layout.tsx"]
+        },
+        {
+          "id": "T-1.AUTH.001.07",
+          "type": "implement",
+          "title": "Handle new user trigger",
+          "description": "Database trigger to create public.users row when auth.users row is created",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 2,
+          "files": ["supabase/migrations/001_initial_schema.sql"]
+        },
+        {
+          "id": "T-1.AUTH.001.08",
+          "type": "test",
+          "title": "E2E auth flow tests",
+          "description": "Playwright tests: signup, login, logout, OAuth redirect, protected route redirect",
+          "priority": "P1",
+          "status": "backlog",
+          "estimated_hours": 4,
+          "files": ["tests/e2e/auth.spec.ts"]
+        },
+        {
+          "id": "T-1.AUTH.001.09",
+          "type": "change",
+          "title": "[TEMPLATE] Add new OAuth provider",
+          "description": "Steps to add a new OAuth provider: 1) Enable in Supabase dashboard, 2) Add button to signup/login pages, 3) Update middleware if needed, 4) Test redirect flow",
+          "priority": "P3",
+          "status": "backlog",
+          "estimated_hours": 3,
+          "files": ["src/app/(auth)/signup/page.tsx", "src/app/(auth)/login/page.tsx", "supabase/config.toml"]
+        },
+        {
+          "id": "T-1.AUTH.001.10",
+          "type": "modify",
+          "title": "[TEMPLATE] Update session duration",
+          "description": "To change session/refresh token duration: update Supabase project settings (Auth > Token Configuration) and sync middleware refresh logic",
+          "priority": "P3",
+          "status": "backlog",
+          "estimated_hours": 1,
+          "files": ["src/middleware.ts", "supabase/config.toml"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-1.ONBD.002",
+      "name": "User Onboarding",
+      "description": "Guided first-time experience: choose slug, add basic info, create first profile",
+      "phase": 1,
+      "priority": "P0",
+      "status": "done",
+      "prd_ref": "Section 3.2 (Personas), Section 7.1",
+      "techspec_ref": "Section 5.2 (users.onboarding_done), Section 8.3",
+      "acceptance_criteria": [
+        "New user sees onboarding flow after first signup",
+        "User can choose a unique slug (real-time availability check)",
+        "User can set display name and upload avatar",
+        "First profile is created automatically",
+        "User lands on dashboard after completing onboarding",
+        "Onboarding is skippable but nudges completion"
+      ],
+      "tasks": [
+        {
+          "id": "T-1.ONBD.002.01",
+          "type": "implement",
+          "title": "Build onboarding wizard UI",
+          "description": "Multi-step wizard: Step 1 (choose slug) → Step 2 (name + avatar) → Step 3 (add first links) → Done",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 8,
+          "files": ["src/app/(dashboard)/onboarding/page.tsx", "src/components/dashboard/onboarding-wizard.tsx"]
+        },
+        {
+          "id": "T-1.ONBD.002.02",
+          "type": "implement",
+          "title": "Slug availability checker",
+          "description": "Real-time slug validation: format check (Zod), reserved slugs table check, existing profiles check, debounced API call",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 4,
+          "files": ["src/actions/profile.actions.ts", "src/lib/utils/slug.ts", "src/schemas/profile.schema.ts"]
+        },
+        {
+          "id": "T-1.ONBD.002.03",
+          "type": "implement",
+          "title": "Auto-create first profile",
+          "description": "Server Action: create profile with chosen slug, set onboarding_done=true, redirect to dashboard",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 3,
+          "files": ["src/actions/profile.actions.ts"]
+        },
+        {
+          "id": "T-1.ONBD.002.04",
+          "type": "modify",
+          "title": "[TEMPLATE] Add onboarding step",
+          "description": "To add a new step: 1) Add step component, 2) Update wizard step array, 3) Update progress indicator, 4) Ensure data persists between steps",
+          "priority": "P3",
+          "status": "backlog",
+          "estimated_hours": 3,
+          "files": ["src/components/dashboard/onboarding-wizard.tsx"]
+        },
+        {
+          "id": "T-1.ONBD.002.05",
+          "type": "change",
+          "title": "[TEMPLATE] Change reserved slugs list",
+          "description": "To add/remove reserved slugs: update INSERT statement in migration, create new migration for production",
+          "priority": "P3",
+          "status": "backlog",
+          "estimated_hours": 1,
+          "files": ["supabase/migrations/001_initial_schema.sql"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-1.PROF.003",
+      "name": "Profile Builder",
+      "description": "Core profile management: edit title, bio, avatar, SEO settings, and publish/unpublish",
+      "phase": 1,
+      "priority": "P0",
+      "status": "done",
+      "prd_ref": "Section 4.2.1 — Profile Builder",
+      "techspec_ref": "Section 5.2 (profiles table), Section 7.2, Section 8.3",
+      "acceptance_criteria": [
+        "User can edit profile title and bio",
+        "User can upload/change avatar image",
+        "Changes reflect in real-time phone preview",
+        "Profile can be published/unpublished",
+        "Bio limited to 500 characters with counter",
+        "Profile URL shown with copy-to-clipboard button"
+      ],
+      "tasks": [
+        {
+          "id": "T-1.PROF.003.01",
+          "type": "implement",
+          "title": "Build profile settings page",
+          "description": "Form for title, bio, avatar with react-hook-form + Zod validation, auto-save on blur",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["src/app/(dashboard)/settings/page.tsx", "src/schemas/profile.schema.ts"]
+        },
+        {
+          "id": "T-1.PROF.003.02",
+          "type": "implement",
+          "title": "Avatar upload component",
+          "description": "Image upload with preview, crop, client-side validation (type/size), upload to Supabase Storage",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["src/components/dashboard/avatar-upload.tsx", "src/hooks/use-media-upload.ts"]
+        },
+        {
+          "id": "T-1.PROF.003.03",
+          "type": "implement",
+          "title": "Profile CRUD Server Actions",
+          "description": "createProfile, updateProfile, deleteProfile with RLS-aware Supabase queries",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 5,
+          "files": ["src/actions/profile.actions.ts"]
+        },
+        {
+          "id": "T-1.PROF.003.04",
+          "type": "implement",
+          "title": "Publish/unpublish toggle",
+          "description": "Toggle switch to set is_published, with confirmation modal for unpublish",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 3,
+          "files": ["src/components/dashboard/publish-toggle.tsx", "src/actions/profile.actions.ts"]
+        },
+        {
+          "id": "T-1.PROF.003.05",
+          "type": "implement",
+          "title": "Profile URL share component",
+          "description": "Display link2me.app/{slug} with copy-to-clipboard, share to social buttons",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 3,
+          "files": ["src/components/dashboard/profile-url-share.tsx"]
+        },
+        {
+          "id": "T-1.PROF.003.06",
+          "type": "test",
+          "title": "Profile CRUD tests",
+          "description": "Unit tests for Server Actions, E2E for edit flow",
+          "priority": "P1",
+          "status": "backlog",
+          "estimated_hours": 4,
+          "files": ["tests/unit/profile.test.ts", "tests/e2e/profile.spec.ts"]
+        },
+        {
+          "id": "T-1.PROF.003.07",
+          "type": "update",
+          "title": "[TEMPLATE] Add new profile field",
+          "description": "Steps: 1) Add column to profiles table (new migration), 2) Update Zod schema, 3) Add form field to settings page, 4) Update Server Action, 5) Regenerate TypeScript types, 6) Update public profile rendering if visible",
+          "priority": "P3",
+          "status": "backlog",
+          "estimated_hours": 4,
+          "files": ["supabase/migrations/", "src/schemas/profile.schema.ts", "src/actions/profile.actions.ts", "src/types/database.ts"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-1.LINK.004",
+      "name": "Link Management (CRUD + Drag-and-Drop)",
+      "description": "Add, edit, delete, reorder, and toggle links with drag-and-drop interface",
+      "phase": 1,
+      "priority": "P0",
+      "status": "done",
+      "prd_ref": "Section 4.2.1 — Profile Builder (Link Management)",
+      "techspec_ref": "Section 5.2 (links table), Section 7.2 (Link Actions), Section 8.3",
+      "acceptance_criteria": [
+        "User can add a new link with title and URL",
+        "User can edit link title, URL, and icon",
+        "User can delete a link with confirmation",
+        "User can reorder links via drag-and-drop",
+        "User can toggle link active/inactive",
+        "Link position persists after reorder",
+        "Maximum 10 links on free plan enforced",
+        "Real-time preview updates as links change"
+      ],
+      "tasks": [
+        {
+          "id": "T-1.LINK.004.01",
+          "type": "implement",
+          "title": "Build link editor page",
+          "description": "Main links management page with add button, link list, and empty state",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["src/app/(dashboard)/links/page.tsx"]
+        },
+        {
+          "id": "T-1.LINK.004.02",
+          "type": "implement",
+          "title": "Build link card component",
+          "description": "Individual link card: title, URL preview, edit/delete buttons, active toggle, drag handle",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 5,
+          "files": ["src/components/dashboard/link-card.tsx"]
+        },
+        {
+          "id": "T-1.LINK.004.03",
+          "type": "implement",
+          "title": "Build drag-and-drop list",
+          "description": "Implement @hello-pangea/dnd for link reordering with optimistic updates",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["src/components/dashboard/drag-drop-list.tsx"]
+        },
+        {
+          "id": "T-1.LINK.004.04",
+          "type": "implement",
+          "title": "Link add/edit modal",
+          "description": "Modal form for creating/editing links: title, URL, link type, icon picker",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 5,
+          "files": ["src/components/dashboard/link-editor.tsx", "src/schemas/link.schema.ts"]
+        },
+        {
+          "id": "T-1.LINK.004.05",
+          "type": "implement",
+          "title": "Link CRUD Server Actions",
+          "description": "createLink, updateLink, deleteLink, reorderLinks with position recalculation",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["src/actions/link.actions.ts"]
+        },
+        {
+          "id": "T-1.LINK.004.06",
+          "type": "implement",
+          "title": "Link limit enforcement",
+          "description": "Check link count vs plan limit before create, show upgrade prompt when limit reached",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 3,
+          "files": ["src/actions/link.actions.ts", "src/components/dashboard/upgrade-prompt.tsx"]
+        },
+        {
+          "id": "T-1.LINK.004.07",
+          "type": "implement",
+          "title": "Editor state management (Zustand)",
+          "description": "Zustand store for link editor: optimistic reorder, undo support, dirty state tracking",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 4,
+          "files": ["src/stores/editor-store.ts"]
+        },
+        {
+          "id": "T-1.LINK.004.08",
+          "type": "test",
+          "title": "Link management tests",
+          "description": "Unit: reorder logic, validation. E2E: add, edit, delete, reorder, toggle",
+          "priority": "P1",
+          "status": "backlog",
+          "estimated_hours": 6,
+          "files": ["tests/unit/links.test.ts", "tests/e2e/links.spec.ts"]
+        },
+        {
+          "id": "T-1.LINK.004.09",
+          "type": "change",
+          "title": "[TEMPLATE] Add new link type",
+          "description": "Steps: 1) Add value to link_type ENUM (migration), 2) Update link_type in types, 3) Add icon/rendering for new type in link-card, 4) Update link editor form, 5) Update public profile link rendering, 6) Update Zod schema",
+          "priority": "P3",
+          "status": "backlog",
+          "estimated_hours": 4,
+          "files": ["supabase/migrations/", "src/types/link.ts", "src/schemas/link.schema.ts", "src/components/dashboard/link-card.tsx", "src/components/profile/link-button.tsx"]
+        },
+        {
+          "id": "T-1.LINK.004.10",
+          "type": "modify",
+          "title": "[TEMPLATE] Change link limit per plan",
+          "description": "Steps: 1) Update check_link_limit function in SQL, 2) Update UI constant in constants.ts, 3) Update upgrade prompt messaging",
+          "priority": "P3",
+          "status": "backlog",
+          "estimated_hours": 2,
+          "files": ["supabase/migrations/", "src/lib/utils/constants.ts", "src/components/dashboard/upgrade-prompt.tsx"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-1.THEM.005",
+      "name": "Theme System (MVP)",
+      "description": "10 built-in free themes with real-time preview and basic customization",
+      "phase": 1,
+      "priority": "P0",
+      "status": "done",
+      "prd_ref": "Section 4.2.2 — Theme Engine & Visual Customization",
+      "techspec_ref": "Section 10 — Theme Engine",
+      "acceptance_criteria": [
+        "User can browse 10 free themes in a grid/carousel",
+        "Theme preview updates in real-time on phone preview",
+        "User can apply a theme to their profile",
+        "Theme config stored as JSONB in profiles table",
+        "Themes render correctly on public profile page",
+        "All themes are mobile-responsive"
+      ],
+      "tasks": [
+        {
+          "id": "T-1.THEM.005.01",
+          "type": "implement",
+          "title": "Define ThemeConfig TypeScript interface",
+          "description": "Create comprehensive ThemeConfig type as specified in TechSpec Section 10.1",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 3,
+          "files": ["src/types/theme.ts", "src/schemas/theme.schema.ts"]
+        },
+        {
+          "id": "T-1.THEM.005.02",
+          "type": "implement",
+          "title": "Create 10 default theme configs",
+          "description": "Build JSON configs for: Clean Slate, Midnight, Sunset Glow, Ocean Breeze, Neon Pop, Pastel Dream, Corporate Blue, Forest, Candy, Monochrome",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 8,
+          "files": ["src/themes/default-themes.ts"]
+        },
+        {
+          "id": "T-1.THEM.005.03",
+          "type": "implement",
+          "title": "Seed themes into database",
+          "description": "Migration to insert 10 default themes into themes table",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 2,
+          "files": ["supabase/migrations/004_seed_themes.sql"]
+        },
+        {
+          "id": "T-1.THEM.005.04",
+          "type": "implement",
+          "title": "Build theme picker UI",
+          "description": "Grid of theme previews with apply button, active indicator, premium badge (for future)",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["src/app/(dashboard)/appearance/page.tsx", "src/components/dashboard/theme-picker.tsx"]
+        },
+        {
+          "id": "T-1.THEM.005.05",
+          "type": "implement",
+          "title": "Theme renderer (config → CSS)",
+          "description": "Map ThemeConfig to CSS custom properties, generate inline styles for profile rendering",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["src/themes/theme-renderer.ts"]
+        },
+        {
+          "id": "T-1.THEM.005.06",
+          "type": "implement",
+          "title": "Theme Zustand store",
+          "description": "Client-side theme state for live preview: selected theme, customization overrides, dirty state",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 3,
+          "files": ["src/stores/theme-store.ts"]
+        },
+        {
+          "id": "T-1.THEM.005.07",
+          "type": "implement",
+          "title": "Theme Server Actions",
+          "description": "applyTheme, updateThemeConfig with premium check",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 3,
+          "files": ["src/actions/theme.actions.ts"]
+        },
+        {
+          "id": "T-1.THEM.005.08",
+          "type": "test",
+          "title": "Theme rendering tests",
+          "description": "Unit: config→CSS mapping. Visual: screenshot comparison across all 10 themes",
+          "priority": "P1",
+          "status": "backlog",
+          "estimated_hours": 5,
+          "files": ["tests/unit/theme.test.ts", "tests/e2e/theme-visual.spec.ts"]
+        },
+        {
+          "id": "T-1.THEM.005.09",
+          "type": "update",
+          "title": "[TEMPLATE] Add new theme",
+          "description": "Steps: 1) Create ThemeConfig JSON in default-themes.ts, 2) Create DB migration to INSERT into themes, 3) Add preview thumbnail, 4) Test rendering on public page",
+          "priority": "P3",
+          "status": "backlog",
+          "estimated_hours": 3,
+          "files": ["src/themes/default-themes.ts", "supabase/migrations/"]
+        },
+        {
+          "id": "T-1.THEM.005.10",
+          "type": "change",
+          "title": "[TEMPLATE] Modify ThemeConfig schema",
+          "description": "Steps: 1) Update TypeScript interface, 2) Update Zod schema, 3) Update theme-renderer mapping, 4) Ensure backward compatibility with existing configs (add defaults), 5) Update all default themes, 6) Test all existing profiles render correctly",
+          "priority": "P3",
+          "status": "backlog",
+          "estimated_hours": 6,
+          "files": ["src/types/theme.ts", "src/schemas/theme.schema.ts", "src/themes/theme-renderer.ts", "src/themes/default-themes.ts"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-1.PUB.006",
+      "name": "Public Profile Page (SSG/ISR)",
+      "description": "Server-rendered public profile page at link2me.app/{slug} with theme, links, and analytics tracking",
+      "phase": 1,
+      "priority": "P0",
+      "status": "done",
+      "prd_ref": "Section 4.2.5 — SEO & Performance, Section 7.1",
+      "techspec_ref": "Section 9 — Public Profile Rendering",
+      "acceptance_criteria": [
+        "Profile accessible at link2me.app/{slug}",
+        "Page loads in < 200ms from edge CDN",
+        "Correct meta tags and OG image for social sharing",
+        "Theme renders correctly with all customizations",
+        "Active links displayed in correct order",
+        "Scheduled links shown/hidden based on current time",
+        "Link clicks tracked via analytics",
+        "404 page for invalid slugs",
+        "Lighthouse score > 95"
+      ],
+      "tasks": [
+        {
+          "id": "T-1.PUB.006.01",
+          "type": "implement",
+          "title": "Build [slug] dynamic route page",
+          "description": "Next.js page with generateStaticParams, generateMetadata, ISR revalidate=60",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 8,
+          "files": ["src/app/[slug]/page.tsx"]
+        },
+        {
+          "id": "T-1.PUB.006.02",
+          "type": "implement",
+          "title": "Build profile page components",
+          "description": "ProfilePage, Avatar, LinkButton, SocialIcons, AnimatedBackground components",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 10,
+          "files": ["src/components/profile/profile-page.tsx", "src/components/profile/link-button.tsx", "src/components/profile/avatar.tsx", "src/components/profile/social-icons.tsx", "src/components/profile/animated-bg.tsx"]
+        },
+        {
+          "id": "T-1.PUB.006.03",
+          "type": "implement",
+          "title": "SEO metadata generation",
+          "description": "Generate title, description, OG image, JSON-LD structured data from profile data",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 4,
+          "files": ["src/app/[slug]/page.tsx"]
+        },
+        {
+          "id": "T-1.PUB.006.04",
+          "type": "implement",
+          "title": "Inline analytics script",
+          "description": "Lightweight (<1KB) inline script for page_view on load and link_click via event delegation",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 4,
+          "files": ["src/components/profile/analytics-script.tsx", "src/lib/analytics/tracker.ts"]
+        },
+        {
+          "id": "T-1.PUB.006.05",
+          "type": "implement",
+          "title": "Framer Motion animations for profile",
+          "description": "Page entrance animations, link hover effects, stagger animations based on theme config",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["src/components/profile/profile-page.tsx", "src/components/profile/link-button.tsx"]
+        },
+        {
+          "id": "T-1.PUB.006.06",
+          "type": "implement",
+          "title": "Link2Me branding watermark",
+          "description": "Subtle 'Powered by Link2Me' footer on free profiles with link to landing page",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 2,
+          "files": ["src/components/profile/branding-footer.tsx"]
+        },
+        {
+          "id": "T-1.PUB.006.07",
+          "type": "implement",
+          "title": "Custom 404 page",
+          "description": "Beautiful 404 for invalid slugs with CTA to create own Link2Me",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 3,
+          "files": ["src/app/not-found.tsx"]
+        },
+        {
+          "id": "T-1.PUB.006.08",
+          "type": "test",
+          "title": "Public page performance tests",
+          "description": "Lighthouse CI integration, performance budget enforcement, visual regression",
+          "priority": "P1",
+          "status": "backlog",
+          "estimated_hours": 5,
+          "files": ["tests/e2e/public-profile.spec.ts", ".github/workflows/lighthouse.yml"]
+        },
+        {
+          "id": "T-1.PUB.006.09",
+          "type": "modify",
+          "title": "[TEMPLATE] Change ISR revalidation interval",
+          "description": "Update revalidate constant in [slug]/page.tsx. Consider trade-off: lower = fresher data but more serverless invocations",
+          "priority": "P3",
+          "status": "backlog",
+          "estimated_hours": 1,
+          "files": ["src/app/[slug]/page.tsx"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-1.PREV.007",
+      "name": "Live Phone Preview",
+      "description": "Real-time phone mockup preview in dashboard showing how profile looks on mobile",
+      "phase": 1,
+      "priority": "P1",
+      "status": "done",
+      "prd_ref": "Section 4.2.2 — Theme Engine (live preview)",
+      "techspec_ref": "Section 8.3 — Dashboard Layout",
+      "acceptance_criteria": [
+        "Phone preview visible in right panel on desktop",
+        "Preview updates in real-time as user edits links/theme",
+        "Preview hidden on mobile with toggle button to open",
+        "Preview renders using same theme engine as public page",
+        "Phone frame looks like realistic device mockup"
+      ],
+      "tasks": [
+        {
+          "id": "T-1.PREV.007.01",
+          "type": "implement",
+          "title": "Build phone preview component",
+          "description": "Device mockup frame with scaled-down profile rendering inside iframe or component",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 8,
+          "files": ["src/components/dashboard/phone-preview.tsx"]
+        },
+        {
+          "id": "T-1.PREV.007.02",
+          "type": "implement",
+          "title": "Real-time preview sync",
+          "description": "Connect Zustand editor-store and theme-store to preview, update on every state change",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 4,
+          "files": ["src/components/dashboard/phone-preview.tsx", "src/stores/editor-store.ts"]
+        },
+        {
+          "id": "T-1.PREV.007.03",
+          "type": "implement",
+          "title": "Mobile preview toggle",
+          "description": "Floating button on mobile to open preview in modal/drawer",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 3,
+          "files": ["src/components/dashboard/preview-toggle.tsx"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-1.DASH.008",
+      "name": "Dashboard Layout & Navigation",
+      "description": "Main dashboard shell with sidebar, navigation, and responsive layout",
+      "phase": 1,
+      "priority": "P0",
+      "status": "done",
+      "prd_ref": "Section 7.1",
+      "techspec_ref": "Section 8.3 — Dashboard Layout",
+      "acceptance_criteria": [
+        "Sidebar with navigation: Links, Appearance, Analytics, Settings",
+        "Sidebar collapses to bottom tab bar on mobile",
+        "User avatar and account menu in top right",
+        "Active page highlighted in navigation",
+        "Smooth page transitions between sections"
+      ],
+      "tasks": [
+        {
+          "id": "T-1.DASH.008.01",
+          "type": "implement",
+          "title": "Build dashboard layout",
+          "description": "Root layout for (dashboard) group: sidebar, header, main content area, responsive breakpoints",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 8,
+          "files": ["src/app/(dashboard)/layout.tsx"]
+        },
+        {
+          "id": "T-1.DASH.008.02",
+          "type": "implement",
+          "title": "Build sidebar component",
+          "description": "Navigation sidebar with icons + labels, active state, collapse on mobile to bottom tabs",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 5,
+          "files": ["src/components/dashboard/sidebar.tsx"]
+        },
+        {
+          "id": "T-1.DASH.008.03",
+          "type": "implement",
+          "title": "Build dashboard overview page",
+          "description": "Dashboard home: quick stats (views, clicks), recent activity, profile URL, quick actions",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 5,
+          "files": ["src/app/(dashboard)/dashboard/page.tsx"]
+        },
+        {
+          "id": "T-1.DASH.008.04",
+          "type": "implement",
+          "title": "UI state store (Zustand)",
+          "description": "Store for sidebar collapse state, modal states, toast queue",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 2,
+          "files": ["src/stores/ui-store.ts"]
+        },
+        {
+          "id": "T-1.DASH.008.05",
+          "type": "change",
+          "title": "[TEMPLATE] Add new dashboard section",
+          "description": "Steps: 1) Create page in src/app/(dashboard)/{section}/page.tsx, 2) Add nav item to sidebar.tsx, 3) Add icon, 4) Update middleware if needed",
+          "priority": "P3",
+          "status": "backlog",
+          "estimated_hours": 3,
+          "files": ["src/app/(dashboard)/", "src/components/dashboard/sidebar.tsx"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-1.ANLY.009",
+      "name": "Basic Analytics (MVP)",
+      "description": "Page views, link clicks, and traffic overview with 7-day history for free users",
+      "phase": 1,
+      "priority": "P1",
+      "status": "done",
+      "prd_ref": "Section 4.2.3 — Analytics Dashboard",
+      "techspec_ref": "Section 11 — Analytics System",
+      "acceptance_criteria": [
+        "Track page views and link clicks on public profiles",
+        "Dashboard shows total views and clicks (7-day window for free)",
+        "Views over time line chart",
+        "Top links by click count",
+        "Traffic source breakdown (referrer)",
+        "Data refreshes every 5 minutes",
+        "Analytics API endpoint rate-limited to 100 req/min per IP"
+      ],
+      "tasks": [
+        {
+          "id": "T-1.ANLY.009.01",
+          "type": "implement",
+          "title": "Build analytics ingestion API route",
+          "description": "POST /api/analytics/track: validate payload, extract geo from Vercel headers, parse UA, insert event",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 5,
+          "files": ["src/app/api/analytics/track/route.ts"]
+        },
+        {
+          "id": "T-1.ANLY.009.02",
+          "type": "implement",
+          "title": "Analytics aggregation queries",
+          "description": "Server-side functions: views over time, top links, traffic sources, device breakdown",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["src/lib/analytics/aggregator.ts"]
+        },
+        {
+          "id": "T-1.ANLY.009.03",
+          "type": "implement",
+          "title": "Build analytics dashboard page",
+          "description": "Charts and stats: line chart (views over time), bar chart (top links), pie chart (devices/sources)",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 10,
+          "files": ["src/app/(dashboard)/analytics/page.tsx", "src/components/dashboard/analytics-chart.tsx"]
+        },
+        {
+          "id": "T-1.ANLY.009.04",
+          "type": "implement",
+          "title": "Analytics data hooks",
+          "description": "Custom hooks for fetching analytics with date range, auto-refresh, loading states",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 4,
+          "files": ["src/hooks/use-analytics.ts"]
+        },
+        {
+          "id": "T-1.ANLY.009.05",
+          "type": "implement",
+          "title": "Rate limiting for analytics endpoint",
+          "description": "IP-based rate limiting: 100 req/min using Vercel Edge or custom middleware",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 3,
+          "files": ["src/app/api/analytics/track/route.ts"]
+        },
+        {
+          "id": "T-1.ANLY.009.06",
+          "type": "implement",
+          "title": "Analytics data retention cron",
+          "description": "Supabase pg_cron job: delete events older than 7 days for free users",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 3,
+          "files": ["supabase/migrations/003_functions.sql"]
+        },
+        {
+          "id": "T-1.ANLY.009.07",
+          "type": "test",
+          "title": "Analytics system tests",
+          "description": "Unit: aggregation queries. Integration: track endpoint. E2E: view analytics page",
+          "priority": "P2",
+          "status": "backlog",
+          "estimated_hours": 5,
+          "files": ["tests/unit/analytics.test.ts", "tests/integration/analytics-api.test.ts"]
+        },
+        {
+          "id": "T-1.ANLY.009.08",
+          "type": "update",
+          "title": "[TEMPLATE] Add new analytics metric",
+          "description": "Steps: 1) Add event_type to ENUM if needed (migration), 2) Update tracker script to fire new event, 3) Add aggregation query, 4) Add chart/stat to dashboard page, 5) Update hook",
+          "priority": "P3",
+          "status": "backlog",
+          "estimated_hours": 5,
+          "files": ["supabase/migrations/", "src/lib/analytics/tracker.ts", "src/lib/analytics/aggregator.ts", "src/app/(dashboard)/analytics/page.tsx"]
+        },
+        {
+          "id": "T-1.ANLY.009.09",
+          "type": "change",
+          "title": "[TEMPLATE] Change data retention period",
+          "description": "Update the pg_cron cleanup query interval per plan, update constants.ts, update UI messaging",
+          "priority": "P3",
+          "status": "backlog",
+          "estimated_hours": 2,
+          "files": ["supabase/migrations/", "src/lib/utils/constants.ts"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-1.PAY.010",
+      "name": "Stripe Subscription (Free + Pro)",
+      "description": "Stripe Checkout integration for Pro plan subscription with webhook lifecycle management",
+      "phase": 1,
+      "priority": "P0",
+      "status": "done",
+      "prd_ref": "Section 6 — Revenue Model",
+      "techspec_ref": "Section 12 — Payment & Subscription",
+      "acceptance_criteria": [
+        "User can upgrade to Pro from pricing page or upgrade prompts",
+        "Stripe Checkout redirects to Stripe-hosted payment page",
+        "Successful payment triggers webhook → updates user plan",
+        "User can view subscription status in settings",
+        "User can cancel subscription (end of billing period)",
+        "Failed payment marks subscription as past_due",
+        "Downgrade removes premium features gracefully"
+      ],
+      "tasks": [
+        {
+          "id": "T-1.PAY.010.01",
+          "type": "implement",
+          "title": "Configure Stripe products and prices",
+          "description": "Create products/prices in Stripe Dashboard: Pro Monthly ($9), Pro Yearly ($84)",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 2,
+          "files": [".env.local", "src/lib/stripe/prices.ts"]
+        },
+        {
+          "id": "T-1.PAY.010.02",
+          "type": "implement",
+          "title": "Create Stripe Checkout Server Action",
+          "description": "Server Action: create checkout session, handle customer creation/lookup, redirect to Stripe",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 5,
+          "files": ["src/lib/stripe/client.ts", "src/actions/subscription.actions.ts"]
+        },
+        {
+          "id": "T-1.PAY.010.03",
+          "type": "implement",
+          "title": "Build Stripe webhook handler",
+          "description": "POST /api/webhooks/stripe: signature verification, handle checkout.session.completed, subscription.updated, subscription.deleted, invoice.payment_failed",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 8,
+          "files": ["src/app/api/webhooks/stripe/route.ts", "src/lib/stripe/webhooks.ts"]
+        },
+        {
+          "id": "T-1.PAY.010.04",
+          "type": "implement",
+          "title": "Build pricing page",
+          "description": "Public pricing page with plan comparison, CTA buttons, monthly/annual toggle",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["src/app/pricing/page.tsx", "src/components/marketing/pricing.tsx"]
+        },
+        {
+          "id": "T-1.PAY.010.05",
+          "type": "implement",
+          "title": "Build subscription settings UI",
+          "description": "Settings page section: current plan, billing period, cancel button, upgrade/downgrade options",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 5,
+          "files": ["src/app/(dashboard)/settings/page.tsx", "src/hooks/use-subscription.ts"]
+        },
+        {
+          "id": "T-1.PAY.010.06",
+          "type": "implement",
+          "title": "Subscription status sync",
+          "description": "Ensure user.plan always matches subscription status, handle edge cases (expired, past_due)",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 4,
+          "files": ["src/lib/stripe/webhooks.ts"]
+        },
+        {
+          "id": "T-1.PAY.010.07",
+          "type": "implement",
+          "title": "Graceful downgrade logic",
+          "description": "When subscription ends: user.plan → free, hide premium themes, limit analytics to 7 days, keep links but enforce limit on new",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 4,
+          "files": ["src/lib/stripe/webhooks.ts"]
+        },
+        {
+          "id": "T-1.PAY.010.08",
+          "type": "test",
+          "title": "Payment flow tests",
+          "description": "Integration: webhook handler with mock events. E2E: upgrade flow (Stripe test mode)",
+          "priority": "P1",
+          "status": "backlog",
+          "estimated_hours": 6,
+          "files": ["tests/integration/stripe-webhook.test.ts", "tests/e2e/subscription.spec.ts"]
+        },
+        {
+          "id": "T-1.PAY.010.09",
+          "type": "change",
+          "title": "[TEMPLATE] Add new pricing plan",
+          "description": "Steps: 1) Create product/price in Stripe, 2) Add price IDs to .env and prices.ts, 3) Add plan to user_plan ENUM (migration), 4) Update pricing page, 5) Update authorization matrix, 6) Update webhook handler, 7) Update feature gates",
+          "priority": "P3",
+          "status": "backlog",
+          "estimated_hours": 8,
+          "files": ["supabase/migrations/", "src/lib/stripe/prices.ts", "src/app/pricing/page.tsx", "src/lib/stripe/webhooks.ts", "src/lib/utils/constants.ts"]
+        },
+        {
+          "id": "T-1.PAY.010.10",
+          "type": "modify",
+          "title": "[TEMPLATE] Change plan pricing",
+          "description": "Steps: 1) Create new price in Stripe (keep old for existing subscribers), 2) Update price ID in .env, 3) Update pricing page display, 4) Stripe handles migration of existing subscribers if configured",
+          "priority": "P3",
+          "status": "backlog",
+          "estimated_hours": 3,
+          "files": [".env.local", "src/lib/stripe/prices.ts", "src/components/marketing/pricing.tsx"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-1.LAND.011",
+      "name": "Landing Page",
+      "description": "Marketing landing page with hero, features, pricing, and CTA",
+      "phase": 1,
+      "priority": "P1",
+      "status": "done",
+      "prd_ref": "Section 1.3, Section 2.3",
+      "techspec_ref": "Section 4 (marketing components)",
+      "acceptance_criteria": [
+        "Hero section with tagline and CTA",
+        "Feature showcase highlighting key differentiators",
+        "Pricing comparison table",
+        "Social proof section (placeholder for testimonials)",
+        "Footer with links",
+        "Mobile-responsive",
+        "Lighthouse score > 95"
+      ],
+      "tasks": [
+        {
+          "id": "T-1.LAND.011.01",
+          "type": "implement",
+          "title": "Build landing page",
+          "description": "Root page with Hero, Features, Pricing, Footer sections",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 12,
+          "files": ["src/app/page.tsx", "src/components/marketing/hero.tsx", "src/components/marketing/features.tsx", "src/components/marketing/footer.tsx"]
+        },
+        {
+          "id": "T-1.LAND.011.02",
+          "type": "implement",
+          "title": "Landing page animations",
+          "description": "Scroll-triggered animations, hero gradient animation, feature card reveals",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["src/components/marketing/hero.tsx", "src/components/marketing/features.tsx"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-1.INFR.012",
+      "name": "Infrastructure & DevOps Setup",
+      "description": "Project scaffolding, CI/CD, monitoring, and deployment pipeline",
+      "phase": 1,
+      "priority": "P0",
+      "status": "done",
+      "prd_ref": "Section 5 — Technical Architecture",
+      "techspec_ref": "Section 17, 18, 20, 21",
+      "acceptance_criteria": [
+        "Next.js project initialized with TypeScript, Tailwind, ESLint, Prettier",
+        "Supabase project connected with local development setup",
+        "GitHub repository with branch protection rules",
+        "CI pipeline: type-check, lint, test, build",
+        "CD pipeline: auto-deploy to Vercel on merge to main",
+        "Sentry error tracking configured",
+        "Environment variables documented and validated"
+      ],
+      "tasks": [
+        {
+          "id": "T-1.INFR.012.01",
+          "type": "implement",
+          "title": "Initialize Next.js project",
+          "description": "create-next-app with TypeScript, Tailwind, App Router, src directory",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 2,
+          "files": ["package.json", "tsconfig.json", "tailwind.config.ts", "next.config.js"]
+        },
+        {
+          "id": "T-1.INFR.012.02",
+          "type": "implement",
+          "title": "Install and configure dependencies",
+          "description": "Install all libraries from TechSpec Section 3.2, configure ESLint, Prettier, Husky",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 3,
+          "files": ["package.json", ".eslintrc.json", ".prettierrc", ".husky/"]
+        },
+        {
+          "id": "T-1.INFR.012.03",
+          "type": "implement",
+          "title": "Set up Supabase project",
+          "description": "Create Supabase project, configure local dev, run initial migrations",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 3,
+          "files": ["supabase/config.toml", "supabase/migrations/"]
+        },
+        {
+          "id": "T-1.INFR.012.04",
+          "type": "implement",
+          "title": "Create CI/CD pipelines",
+          "description": "GitHub Actions: CI (lint, typecheck, test, build) + CD (Vercel deploy)",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 4,
+          "files": [".github/workflows/ci.yml", ".github/workflows/deploy.yml"]
+        },
+        {
+          "id": "T-1.INFR.012.05",
+          "type": "implement",
+          "title": "Configure Sentry",
+          "description": "Install @sentry/nextjs, configure DSN, set up source maps, error boundaries",
+          "priority": "P1",
+          "status": "deferred",
+          "estimated_hours": 3,
+          "files": ["sentry.client.config.ts", "sentry.server.config.ts", "next.config.js"]
+        },
+        {
+          "id": "T-1.INFR.012.06",
+          "type": "implement",
+          "title": "Environment variable validation",
+          "description": "Zod schema to validate all env vars at build time, fail fast if missing",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 2,
+          "files": ["src/lib/utils/env.ts", ".env.local.example"]
+        },
+        {
+          "id": "T-1.INFR.012.07",
+          "type": "implement",
+          "title": "Build shared UI component library",
+          "description": "Button, Input, Modal, Dropdown, Toast, Skeleton base components with Tailwind",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 12,
+          "files": ["src/components/ui/button.tsx", "src/components/ui/input.tsx", "src/components/ui/modal.tsx", "src/components/ui/dropdown.tsx", "src/components/ui/toast.tsx", "src/components/ui/skeleton.tsx"]
+        },
+        {
+          "id": "T-1.INFR.012.08",
+          "type": "implement",
+          "title": "Set up testing infrastructure",
+          "description": "Configure Vitest, Playwright, test utilities, mock helpers",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 4,
+          "files": ["vitest.config.ts", "playwright.config.ts", "tests/"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-1.SEC.013",
+      "name": "Security Hardening",
+      "description": "CSP headers, rate limiting, input sanitization, and security best practices",
+      "phase": 1,
+      "priority": "P0",
+      "status": "done",
+      "prd_ref": "Section 9 — Risks & Mitigations",
+      "techspec_ref": "Section 15 — Security Specification",
+      "acceptance_criteria": [
+        "CSP headers configured per TechSpec Section 15.2",
+        "All user inputs validated with Zod (client + server)",
+        "RLS policies active on every table",
+        "Rate limiting on public endpoints",
+        "No secrets exposed in client bundles"
+      ],
+      "tasks": [
+        {
+          "id": "T-1.SEC.013.01",
+          "type": "implement",
+          "title": "Configure security headers",
+          "description": "CSP, HSTS, X-Content-Type-Options, X-Frame-Options in next.config.js",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 3,
+          "files": ["next.config.js"]
+        },
+        {
+          "id": "T-1.SEC.013.02",
+          "type": "implement",
+          "title": "Apply RLS policies",
+          "description": "Apply all RLS policies from TechSpec Section 5.3 and verify with tests",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 4,
+          "files": ["supabase/migrations/002_rls_policies.sql"]
+        },
+        {
+          "id": "T-1.SEC.013.03",
+          "type": "implement",
+          "title": "Input validation layer",
+          "description": "Ensure every Server Action and API route validates input with Zod before processing",
+          "priority": "P0",
+          "status": "done",
+          "estimated_hours": 3,
+          "files": ["src/schemas/"]
+        },
+        {
+          "id": "T-1.SEC.013.04",
+          "type": "test",
+          "title": "Security audit tests",
+          "description": "Test RLS policies, verify unauthorized access denied, test rate limits",
+          "priority": "P1",
+          "status": "backlog",
+          "estimated_hours": 5,
+          "files": ["tests/integration/security.test.ts"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-2.CDOM.014",
+      "name": "Custom Domain Support",
+      "description": "Allow Pro+ users to connect custom domains to their profiles",
+      "phase": 2,
+      "priority": "P1",
+      "status": "backlog",
+      "prd_ref": "Section 4.1 (Pro feature), Section 7.2",
+      "techspec_ref": "Section 19 (Phase 2)",
+      "acceptance_criteria": [
+        "Pro users can add a custom domain in settings",
+        "Automatic SSL provisioning via Vercel",
+        "DNS verification guide shown to user",
+        "Custom domain resolves to user's profile",
+        "Fallback to link2me.app/{slug} always works"
+      ],
+      "tasks": [
+        {
+          "id": "T-2.CDOM.014.01",
+          "type": "implement",
+          "title": "Custom domain settings UI",
+          "description": "Domain input, DNS instructions, verification status indicator",
+          "priority": "P1",
+          "status": "backlog",
+          "estimated_hours": 6,
+          "files": ["src/app/(dashboard)/settings/domains/page.tsx"]
+        },
+        {
+          "id": "T-2.CDOM.014.02",
+          "type": "implement",
+          "title": "Vercel Domains API integration",
+          "description": "Add/remove/verify custom domains via Vercel API, auto-SSL",
+          "priority": "P1",
+          "status": "backlog",
+          "estimated_hours": 8,
+          "files": ["src/actions/domain.actions.ts", "src/lib/vercel/domains.ts"]
+        },
+        {
+          "id": "T-2.CDOM.014.03",
+          "type": "implement",
+          "title": "Domain routing middleware",
+          "description": "Middleware to resolve custom domains to profile slugs",
+          "priority": "P1",
+          "status": "backlog",
+          "estimated_hours": 5,
+          "files": ["src/middleware.ts"]
+        },
+        {
+          "id": "T-2.CDOM.014.04",
+          "type": "implement",
+          "title": "Database schema for domains",
+          "description": "New domains table: id, profile_id, domain, verified, ssl_status",
+          "priority": "P1",
+          "status": "backlog",
+          "estimated_hours": 3,
+          "files": ["supabase/migrations/005_domains.sql"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-2.ADVT.015",
+      "name": "Advanced Theme Engine",
+      "description": "Full customization controls: colors, typography, buttons, animations, custom CSS",
+      "phase": 2,
+      "priority": "P1",
+      "status": "done",
+      "prd_ref": "Section 4.2.2, Section 7.2",
+      "techspec_ref": "Section 10 — Theme Engine (full)",
+      "acceptance_criteria": [
+        "Color picker for all theme colors",
+        "Font selector with Google Fonts preview",
+        "Button style customizer (shape, shadow, style)",
+        "Animation selector with live preview",
+        "Custom CSS editor for Pro+ users",
+        "All changes preview in real-time"
+      ],
+      "tasks": [
+        {
+          "id": "T-2.ADVT.015.01",
+          "type": "implement",
+          "title": "Build theme customization panel",
+          "description": "Tabbed panel: Colors, Typography, Buttons, Animations, Custom CSS",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 15,
+          "files": ["src/app/(dashboard)/appearance/page.tsx", "src/components/dashboard/theme-customizer.tsx"]
+        },
+        {
+          "id": "T-2.ADVT.015.02",
+          "type": "implement",
+          "title": "Color picker component",
+          "description": "Color picker with hex/rgb input, preset swatches, gradient builder",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["src/components/ui/color-picker.tsx"]
+        },
+        {
+          "id": "T-2.ADVT.015.03",
+          "type": "implement",
+          "title": "Font selector component",
+          "description": "Searchable dropdown with Google Fonts, live font preview, weight selector",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["src/components/ui/font-selector.tsx"]
+        },
+        {
+          "id": "T-2.ADVT.015.04",
+          "type": "implement",
+          "title": "Custom CSS editor (Pro+)",
+          "description": "Code editor with syntax highlighting, sanitization per TechSpec Section 15.3, character limit",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 8,
+          "files": ["src/components/dashboard/css-editor.tsx"]
+        },
+        {
+          "id": "T-2.ADVT.015.05",
+          "type": "implement",
+          "title": "Animation preview gallery",
+          "description": "Grid of animation options with live mini-previews, apply on click",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["src/components/dashboard/animation-picker.tsx"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-2.ADVA.016",
+      "name": "Advanced Analytics",
+      "description": "Extended analytics: 90-day history, geographic heatmap, device breakdown, export",
+      "phase": 2,
+      "priority": "P1",
+      "status": "done",
+      "prd_ref": "Section 4.2.3, Section 7.2",
+      "techspec_ref": "Section 11.2",
+      "acceptance_criteria": [
+        "Pro users see 90 days of analytics data",
+        "Geographic heatmap of visitors",
+        "Device and browser breakdown charts",
+        "Traffic source detailed analysis",
+        "CSV and PDF export",
+        "Date range picker"
+      ],
+      "tasks": [
+        {
+          "id": "T-2.ADVA.016.01",
+          "type": "implement",
+          "title": "Extended analytics queries",
+          "description": "New aggregation queries for geo, device, browser with date range support",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["src/lib/analytics/aggregator.ts"]
+        },
+        {
+          "id": "T-2.ADVA.016.02",
+          "type": "implement",
+          "title": "Geographic heatmap component",
+          "description": "World map with visitor density heatmap using country data",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 8,
+          "files": ["src/components/dashboard/geo-heatmap.tsx"]
+        },
+        {
+          "id": "T-2.ADVA.016.03",
+          "type": "implement",
+          "title": "Analytics data export",
+          "description": "Export analytics as CSV/PDF with date range selection",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 5,
+          "files": ["src/actions/analytics-export.actions.ts"]
+        },
+        {
+          "id": "T-2.ADVA.016.04",
+          "type": "implement",
+          "title": "Date range picker component",
+          "description": "Calendar date range picker with presets (7d, 30d, 90d, custom)",
+          "priority": "P1",
+          "status": "done",
+          "estimated_hours": 4,
+          "files": ["src/components/ui/date-range-picker.tsx"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-2.SEO.017",
+      "name": "SEO Optimization Tools",
+      "description": "Custom meta tags, OG images, sitemap, and structured data for Pro+ profiles",
+      "phase": 2,
+      "priority": "P2",
+      "status": "done",
+      "prd_ref": "Section 4.2.5, Section 7.2",
+      "techspec_ref": "Section 9.3 (SEO metadata)",
+      "acceptance_criteria": [
+        "Pro users can set custom SEO title and description",
+        "Custom OG image upload",
+        "Automatic sitemap.xml generation",
+        "JSON-LD structured data on public profiles",
+        "SEO preview showing Google/social appearance"
+      ],
+      "tasks": [
+        {
+          "id": "T-2.SEO.017.01",
+          "type": "implement",
+          "title": "SEO settings UI",
+          "description": "Form for SEO title, description, OG image with Google/Twitter preview",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["src/app/(dashboard)/settings/seo/page.tsx"]
+        },
+        {
+          "id": "T-2.SEO.017.02",
+          "type": "implement",
+          "title": "Dynamic sitemap generation",
+          "description": "Next.js sitemap.ts for all published profiles",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 3,
+          "files": ["src/app/sitemap.ts"]
+        },
+        {
+          "id": "T-2.SEO.017.03",
+          "type": "implement",
+          "title": "JSON-LD structured data",
+          "description": "Add Person/Organization schema to public profile pages",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 3,
+          "files": ["src/app/[slug]/page.tsx"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-2.EMAIL.018",
+      "name": "Email Collection Widget",
+      "description": "Embeddable email signup form on public profiles for list building",
+      "phase": 2,
+      "priority": "P2",
+      "status": "done",
+      "prd_ref": "Section 4.2.4, Section 7.2",
+      "techspec_ref": "Section 19.2",
+      "acceptance_criteria": [
+        "Pro users can enable email collection on their profile",
+        "Customizable CTA text and button color",
+        "Collected emails viewable in dashboard",
+        "CSV export of email list",
+        "Optional Mailchimp/ConvertKit integration"
+      ],
+      "tasks": [
+        {
+          "id": "T-2.EMAIL.018.01",
+          "type": "implement",
+          "title": "Email collection database schema",
+          "description": "New email_subscribers table: id, profile_id, email, subscribed_at",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 2,
+          "files": ["supabase/migrations/006_email_subscribers.sql"]
+        },
+        {
+          "id": "T-2.EMAIL.018.02",
+          "type": "implement",
+          "title": "Email signup widget on public profiles",
+          "description": "Inline email form component with validation, success state, theme-aware styling",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 5,
+          "files": ["src/components/profile/email-signup.tsx"]
+        },
+        {
+          "id": "T-2.EMAIL.018.03",
+          "type": "implement",
+          "title": "Email subscribers dashboard",
+          "description": "View, search, and export collected email subscribers",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 5,
+          "files": ["src/app/(dashboard)/subscribers/page.tsx"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-3.TIPS.019",
+      "name": "Tip Jar / Donations",
+      "description": "Accept tips and donations directly on profile via Stripe Connect",
+      "phase": 3,
+      "priority": "P2",
+      "status": "done",
+      "prd_ref": "Section 4.2.4, Section 7.3",
+      "techspec_ref": "Section 12",
+      "tasks": [
+        {
+          "id": "T-3.TIPS.019.01",
+          "type": "implement",
+          "title": "Stripe Connect integration",
+          "description": "Onboard users to Stripe Connect for receiving payments",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 10,
+          "files": ["src/lib/stripe/connect.ts", "src/actions/payout.actions.ts"]
+        },
+        {
+          "id": "T-3.TIPS.019.02",
+          "type": "implement",
+          "title": "Tip jar widget on public profiles",
+          "description": "Customizable tip button with preset amounts and custom input",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 8,
+          "files": ["src/components/profile/tip-jar.tsx"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-3.TEAM.020",
+      "name": "Team Collaboration (Business Tier)",
+      "description": "Invite team members to manage profiles collaboratively",
+      "phase": 3,
+      "priority": "P2",
+      "status": "done",
+      "prd_ref": "Section 4.1 (Business feature), Section 7.3",
+      "techspec_ref": "Section 6.3 (Authorization Matrix)",
+      "tasks": [
+        {
+          "id": "T-3.TEAM.020.01",
+          "type": "implement",
+          "title": "Team database schema",
+          "description": "New tables: teams, team_members with roles (owner, admin, editor, viewer)",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 4,
+          "files": ["supabase/migrations/007_teams.sql"]
+        },
+        {
+          "id": "T-3.TEAM.020.02",
+          "type": "implement",
+          "title": "Team management UI",
+          "description": "Invite members by email, manage roles, remove members",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 10,
+          "files": ["src/app/(dashboard)/settings/team/page.tsx"]
+        },
+        {
+          "id": "T-3.TEAM.020.03",
+          "type": "implement",
+          "title": "Team RLS policies",
+          "description": "Update RLS to allow team members access based on role",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["supabase/migrations/008_team_rls.sql"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-3.API.021",
+      "name": "Public API (Business Tier)",
+      "description": "RESTful API for programmatic profile and link management",
+      "phase": 3,
+      "priority": "P2",
+      "status": "done",
+      "prd_ref": "Section 4.1 (Business feature), Section 7.3",
+      "techspec_ref": "Section 7",
+      "tasks": [
+        {
+          "id": "T-3.API.021.01",
+          "type": "implement",
+          "title": "API key management",
+          "description": "Generate, revoke, rotate API keys in settings",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 6,
+          "files": ["src/app/(dashboard)/settings/api/page.tsx", "supabase/migrations/009_api_keys.sql"]
+        },
+        {
+          "id": "T-3.API.021.02",
+          "type": "implement",
+          "title": "REST API endpoints",
+          "description": "CRUD endpoints for profiles and links with API key auth",
+          "priority": "P2",
+          "status": "done",
+          "estimated_hours": 12,
+          "files": ["src/app/api/v1/profiles/route.ts", "src/app/api/v1/links/route.ts"]
+        },
+        {
+          "id": "T-3.API.021.03",
+          "type": "implement",
+          "title": "API documentation",
+          "description": "OpenAPI spec + documentation page",
+          "priority": "P3",
+          "status": "backlog",
+          "estimated_hours": 6,
+          "files": ["src/app/docs/api/page.tsx"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-4.MOBILE.022",
+      "name": "Mobile App",
+      "description": "Progressive Web App (PWA) for mobile-native experience",
+      "phase": 4,
+      "priority": "P3",
+      "status": "done",
+      "prd_ref": "Section 7.4",
+      "techspec_ref": "Section 2.1 (Clients)",
+      "tasks": [
+        {
+          "id": "T-4.MOBILE.022.01",
+          "type": "implement",
+          "title": "Build PWA foundation",
+          "description": "PWA manifest, service worker, install prompt, offline banner",
+          "priority": "P3",
+          "status": "done",
+          "estimated_hours": 8,
+          "files": ["mobile/"]
+        },
+        {
+          "id": "T-4.MOBILE.022.02",
+          "type": "implement",
+          "title": "PWA hooks and components",
+          "description": "usePwa hook, service worker registration, offline detection",
+          "priority": "P3",
+          "status": "done",
+          "estimated_hours": 40,
+          "files": ["mobile/"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-4.AI.023",
+      "name": "AI-Powered Theme Suggestions",
+      "description": "AI analyzes user content and audience to suggest optimal themes and layouts",
+      "phase": 4,
+      "priority": "P3",
+      "status": "done",
+      "prd_ref": "Section 1.3 (Smart Personalization), Section 7.4",
+      "techspec_ref": "Section 19.2",
+      "tasks": [
+        {
+          "id": "T-4.AI.023.01",
+          "type": "implement",
+          "title": "Theme recommendation engine",
+          "description": "Analyze user's links, bio, and audience data to suggest best-matching themes",
+          "priority": "P3",
+          "status": "done",
+          "estimated_hours": 20,
+          "files": ["src/lib/ai/theme-recommender.ts"]
+        }
+      ]
+    },
+
+    {
+      "id": "F-4.I18N.024",
+      "name": "Multi-Language Support (i18n)",
+      "description": "Internationalize the dashboard and public profiles",
+      "phase": 4,
+      "priority": "P3",
+      "status": "done",
+      "prd_ref": "Section 7.4",
+      "techspec_ref": "—",
+      "tasks": [
+        {
+          "id": "T-4.I18N.024.01",
+          "type": "implement",
+          "title": "Set up i18n framework",
+          "description": "Client-side i18n with dictionaries, locale store, language switcher",
+          "priority": "P3",
+          "status": "done",
+          "estimated_hours": 12,
+          "files": ["src/i18n/", "messages/"]
+        }
+      ]
+    }
+  ],
+
+  "summary": {
+    "total_features": 24,
+    "total_tasks": 120,
+    "by_phase": {
+      "phase_1_mvp": { "features": 13, "tasks": 95, "estimated_hours": 362 },
+      "phase_2_growth": { "features": 5, "tasks": 17, "estimated_hours": 92 },
+      "phase_3_monetize": { "features": 3, "tasks": 8, "estimated_hours": 62 },
+      "phase_4_scale": { "features": 3, "tasks": 4, "estimated_hours": 80 }
+    },
+    "by_priority": {
+      "P0_critical": 39,
+      "P1_high": 42,
+      "P2_medium": 27,
+      "P3_low": 12
+    },
+    "by_task_type": {
+      "implement": 85,
+      "test": 10,
+      "modify_template": 6,
+      "change_template": 8,
+      "update_template": 5,
+      "fix": 0,
+      "deploy": 0
+    },
+    "notes": [
+      "Tasks marked [TEMPLATE] are reusable runbooks for future modifications — not immediate work items",
+      "Estimated hours are for a single senior full-stack developer",
+      "Phase 1 MVP target: 6 weeks (362 hrs ≈ 60 hrs/week with AI-assisted development)",
+      "All tasks should update CLAUDE.md and features.json upon completion"
+    ]
+  }
+}

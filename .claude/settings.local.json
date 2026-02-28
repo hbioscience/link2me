@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:tillitsdone.com)",
+      "Bash(claude mcp:*)",
+      "Bash(NODE_OPTIONS=\"--max-old-space-size=4096\" npx next:*)",
+      "Bash(NEXT_DEBUG_BUILD=1 npx next:*)",
+      "Bash(rm:*)"
+    ]
+  },
+  "enabledMcpjsonServers": [
+    "insforge"
+  ]
+}
