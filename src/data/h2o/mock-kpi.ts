@@ -1,0 +1,132 @@
+import type { DecisionAlert, PulseRing, TeamKPI, WealthScoreBreakdown } from '@/types/h2o/kpi';
+
+export const mockPulseRings: PulseRing[] = [
+  { key: 'cash', labelTh: 'สภาพคล่อง', score: 62, level: 'watch', trend: 'down', delta: -8 },
+  { key: 'credit', labelTh: 'เครดิต', score: 71, level: 'watch', trend: 'flat', delta: -2 },
+  { key: 'cost', labelTh: 'ต้นทุน', score: 68, level: 'watch', trend: 'down', delta: -5 },
+  { key: 'pond', labelTh: 'กำไรบ่อ', score: 82, level: 'good', trend: 'up', delta: 6 },
+  { key: 'team', labelTh: 'ทีม', score: 88, level: 'excellent', trend: 'up', delta: 3 },
+  { key: 'wealth', labelTh: 'มั่งคั่งสะสม', score: 76, level: 'good', trend: 'up', delta: 4 },
+];
+
+export const mockWealthScore: WealthScoreBreakdown = {
+  total: 76,
+  components: {
+    cashHealth: 62,
+    creditHealth: 71,
+    pondProfitHealth: 82,
+    costEfficiency: 68,
+    biologicalAssetValue: 84,
+    retainedProfit: 79,
+  },
+  trend: 'up',
+  monthlyDelta: 4,
+};
+
+export const mockDecisionAlerts: DecisionAlert[] = [
+  {
+    id: 'al-001',
+    severity: 'critical',
+    titleTh: 'เสี่ยงเงินสดติดลบในวันที่ 21 พ.ค.',
+    detailTh:
+      'AP Feed Plus 850K ครบกำหนดก่อน AR ลูกค้า A 1.2M เข้า — gap ประมาณ 290K',
+    category: 'cash',
+    actionLabelTh: 'ดูแผนปลดล็อก',
+    actionTarget: '/h2o/cash-command',
+    amount: 290_000,
+    daysUntil: 7,
+  },
+  {
+    id: 'al-002',
+    severity: 'high',
+    titleTh: 'Feed Plus ครบกำหนดใน 7 วัน',
+    detailTh: 'ค้างจ่าย 850,000 บาท — supplier critical, อย่าผิดนัด',
+    category: 'credit',
+    actionLabelTh: 'จัดลำดับจ่าย',
+    actionTarget: '/h2o/credit-control',
+    amount: 850_000,
+    daysUntil: 7,
+  },
+  {
+    id: 'al-003',
+    severity: 'high',
+    titleTh: 'ลูกค้า A เกินกำหนด 15 วัน',
+    detailTh: 'ค้างรับ 1,200,000 บาท — risk score 72',
+    category: 'credit',
+    actionLabelTh: 'ติดตามทวงถาม',
+    actionTarget: '/h2o/credit-control',
+    amount: 1_200_000,
+  },
+  {
+    id: 'al-004',
+    severity: 'medium',
+    titleTh: 'โอกาส: ราคาตลาดขึ้น 6 บาท/กก.',
+    detailTh: 'size 60 ตัว/กก. ราคาขึ้นจาก 138 → 144 บาท',
+    category: 'market',
+    actionLabelTh: 'ดูบ่อที่ได้ประโยชน์',
+    actionTarget: '/h2o/harvest-strategy',
+  },
+  {
+    id: 'al-005',
+    severity: 'high',
+    titleTh: 'บ่อ 4 ควรจับบางส่วน 60%',
+    detailTh: 'ปลดล็อกเงินสด 726K — ครอบ Feed Plus + รักษา upside 210K',
+    category: 'pond',
+    actionLabelTh: 'สร้างแผนจับ',
+    actionTarget: '/h2o/harvest-strategy',
+    amount: 726_000,
+  },
+  {
+    id: 'al-006',
+    severity: 'critical',
+    titleTh: 'บ่อ 7 ขาดทุน — ควรปิดฉุกเฉิน',
+    detailTh: 'EHP + FCR 1.92 + survival 48% — ขาดทุนคาดการณ์ -280K',
+    category: 'pond',
+    actionLabelTh: 'แผนปิดบ่อ',
+    actionTarget: '/h2o/harvest-strategy',
+    amount: -280_000,
+  },
+];
+
+export const mockTeamKPIs: TeamKPI[] = [
+  {
+    id: 'kpi-001',
+    memberName: 'คุณสมหมาย (Farm Manager)',
+    role: 'farm_manager',
+    metric: 'FCR เฉลี่ยฟาร์ม',
+    value: 1.44,
+    target: 1.4,
+    unit: '',
+    trend: 'flat',
+  },
+  {
+    id: 'kpi-002',
+    memberName: 'คุณนงนุช (Finance)',
+    role: 'finance',
+    metric: 'DSO (วันรับเงิน)',
+    value: 22,
+    target: 18,
+    unit: 'วัน',
+    trend: 'down',
+  },
+  {
+    id: 'kpi-003',
+    memberName: 'คุณวินัย (Operations)',
+    role: 'operator',
+    metric: 'ต้นทุน feed/กก. กุ้ง',
+    value: 96,
+    target: 90,
+    unit: '฿',
+    trend: 'down',
+  },
+  {
+    id: 'kpi-004',
+    memberName: 'ทีมจับและส่ง',
+    role: 'operator',
+    metric: 'ความตรงเวลานัดจับ',
+    value: 94,
+    target: 95,
+    unit: '%',
+    trend: 'up',
+  },
+];
